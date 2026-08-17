@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 Мир Котиков — самый котичный сайт</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #0f0f1a;
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ===== FLOATING PAWS BACKGROUND ===== */
+        .paws-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .paw {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.08;
+            animation: floatPaw linear infinite;
+        }
+        @keyframes floatPaw {
+            0% { transform: translateY(110vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: radial-gradient(ellipse at 50% 0%, #1a1a3e 0%, #0f0f1a 70%);
+            z-index: 1;
+        }
+        .hero-title {
+            font-family: 'Comfortaa', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b9d, #ffa751, #ffe259, #51cf66);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: rgba(255,255,255,0.7);
+            max-width: 600px;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+        .hero-cat {
+            width: clamp(250px, 50vw, 450px);
+            height: clamp(250px, 50vw, 450px);
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255,107,157,0.4);
+            box-shadow: 0 0 60px rgba(255,107,157,0.2);
+            animation: catPulse 3s ease-in-out infinite, fadeInUp 1s ease 0.5s both;
+        }
+        @keyframes catPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(255,107,157,0.2); }
+            50% { transform: scale(1.03); box-shadow: 0 0 80px rgba(255,107,157,0.4); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            animation: bounce 2s infinite;
+            font-size: 1.5rem;
+            opacity: 0.5;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 80px 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .section-title {
+            font-family: 'Comfortaa', cursive;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        .section-title span {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffa751, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== REVEAL ANIMATION ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== FACTS CARDS ===== */
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .fact-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .fact-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,107,157,0.08) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .fact-card:hover::before { opacity: 1; }
+        .fact-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255,107,157,0.3);
+            box-shadow: 0 20px 60px rgba(255,107,157,0.1);
+        }
+        .fact-emoji {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            display: block;
+            animation: wiggle 3s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            75% { transform: rotate(-10deg); }
+        }
+        .fact-card h3 {
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #ffa751;
+        }
+        .fact-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+        }
+
+        /* ===== CAT GALLERY ===== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease, filter 0.4s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+            filter: brightness(0.7);
+        }
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+        .gallery-overlay p {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* ===== MEME BUBBLES ===== */
+        .memes-section {
+            background: rgba(255,255,255,0.02);
+        }
+        .memes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .meme-bubble {
+            background: linear-gradient(135deg, rgba(255,107,157,0.1), rgba(255,167,81,0.1));
+            border: 1px solid rgba(255,107,157,0.2);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        .meme-bubble:hover {
+            transform: scale(1.03) rotate(-1deg);
+            border-color: rgba(255,107,157,0.5);
+            box-shadow: 0 10px 40px rgba(255,107,157,0.15);
+        }
+        .meme-bubble:nth-child(even):hover {
+            transform: scale(1.03) rotate(1deg);
+        }
+        .meme-cat {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        .meme-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffe259;
+            font-family: 'Comfortaa', cursive;
+        }
+        .meme-sub {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+        }
+
+        /* ===== CAT STATES (animated) ===== */
+        .states-section {
+            overflow: hidden;
+        }
+        .states-track {
+            display: flex;
+            gap: 30px;
+            animation: scrollStates 20s linear infinite;
+            width: max-content;
+        }
+        @keyframes scrollStates {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .state-card {
+            flex-shrink: 0;
+            width: 280px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .state-card:hover {
+            border-color: rgba(81,207,102,0.4);
+        }
+        .state-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .state-card .state-info {
+            padding: 16px;
+        }
+        .state-card .state-name {
+            font-family: 'Comfortaa', cursive;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #51cf66;
+            margin-bottom: 6px;
+        }
+        .state-card .state-desc {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* ===== FUN COUNTER ===== */
+        .counter-section {
+            text-align: center;
+        }
+        .counter-grid {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+        .counter-item {
+            text-align: center;
+        }
+        .counter-number {
+            font-family: 'Comfortaa', cursive;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b9d, #ffa751);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .counter-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+        }
+
+        /* ===== CAT BUTTON ===== */
+        .cat-btn {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #ff6b9d, #ffa751);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-family: 'Comfortaa', cursive;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cat-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(255,107,157,0.4);
+        }
+        .cat-btn:active {
+            transform: scale(0.95);
+        }
+        .cat-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .cat-btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* ===== RANDOM CAT FACT ===== */
+        .cat-fact-display {
+            max-width: 600px;
+            margin: 30px auto 0;
+            padding: 24px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.8);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .cat-fact-display.pop {
+            animation: popIn 0.4s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+        .footer p { margin-bottom: 8px; }
+        .footer .heart {
+            color: #ff6b9d;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* ===== CURSOR TAIL ===== */
+        .cursor-tail {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: rgba(255,107,157,0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            section { padding: 60px 16px; }
+            .counter-grid { gap: 30px; }
+            .facts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== FLOATING PAWS ===== -->
+<div class="paws-bg" id="pawsBg"></div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <h1 class="hero-title">Мир Котиков</h1>
+    <p class="hero-subtitle">Сайт, где каждый пиксель создан ради мурчания. Листай вниз — тут только котики, мемы и научные факты.</p>
+            <img src="https://placecats.com/millie/450/450" alt="Котик" class="hero-cat">
+    <div class="scroll-hint">🐾</div>
+</section>
+
+<!-- ===== FACTS ===== -->
+<section>
+    <div class="container">
+        <h2 class="section-title reveal"><span>🧠 Факты о котиках</span></h2>
+        <div class="facts-grid">
+            <div class="fact-card reveal">
+                <span class="fact-emoji">😴</span>
+                <h3>Котики спят 70% жизни</h3>
+                <p>Кошка в среднем спит 13-16 часов в сутки. Если бы человек жил как кошка, он бы проспал 70 лет из 100.</p>
+            </div>
+            <div class="fact-card reveal">
+                <span class="fact-emoji">👃</span>
+                <h3>Нос — как отпечаток пальца</h3>
+                <p>Узор на кошачьем носу уникален, как отпечатки пальцев у человека. Можно пройти проверку личности!</p>
+            </div>
+            <div class="fact-card reveal">
+                <span class="fact-emoji">🏃</span>
+                <h3>Скорость до 50 км/ч</h3>
+                <p>Домашние коты могут бегать со скоростью до 50 км/ч. Это быстрее Усэйна Болта на 10 км/ч.</p>
+            </div>
+            <div class="fact-card reveal">
+                <span class="fact-emoji">🎵</span>
+                <h3>150 мурчащих звуков</h3>
+                <p>Кошки издают около 100 голосовых сигналов, а мурчание — это отдельный вид искусства. Частота мурчания 25-150 Гц — она заживляет кости!</p>
+            </div>
+            <div class="fact-card reveal">
+                <span class="fact-emoji">👁️</span>
+                <h3>Ночное зрение</h3>
+                <p>Кошки видят в темноте в 6 раз лучше человека. Им достаточно шестой части света, чем людям.</p>
+            </div>
+            <div class="fact-card reveal">
+                <span class="fact-emoji">🐾</span>
+                <h3>Любители всего круглого</h3>
+                <p>Кошки обожают играть с шариками, пробками и любыми круглыми предметами. Это в их ДНК — охота на движущиеся объекты.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section>
+    <div class="container">
+        <h2 class="section-title reveal"><span>📸 Галерея мурчащих</span></h2>
+        <div class="gallery">
+            <div class="gallery-item reveal">
+                <img src="https://placecats.com/millie/400/400" alt="Котик 1">
+                <div class="gallery-overlay"><p>Эта киска судит вас</p></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://placecats.com/neo/400/400" alt="Котик 2">
+                <div class="gallery-overlay"><p>Поржал, бро</p></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://placecats.com/bella/400/400" alt="Котик 3">
+                <div class="gallery-overlay"><p>Одобряет</p></div>
+            </div>
+            <div class="gallery-item reveal">
+                <img src="https://placecats.com/millie_neo/400/400" alt="Котик 4">
+                <div class="gallery-overlay"><p>Два котика лучше</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== MEMES ===== -->
+<section class="memes-section">
+    <div class="container">
+        <h2 class="section-title reveal"><span>😹 Мем-мурчание</span></h2>
+        <div class="memes-grid">
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/neo_banana/400/300" alt="Мем 1" class="meme-cat">
+                <p class="meme-text">«Я не ленивый. Я на энергосбережении.»</p>
+                <p class="meme-sub">— каждый котик в 15:00</p>
+            </div>
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/millie/400/300" alt="Мем 2" class="meme-cat">
+                <p class="meme-text">«В коробке тесно, но это же коробка!»</p>
+                <p class="meme-sub">— закон котиков: если влезаю, сижу</p>
+            </div>
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/bella/400/300" alt="Мем 3" class="meme-cat">
+                <p class="meme-text">«3 часа ночи — время бегать по квартире»</p>
+                <p class="meme-sub">— ночной охотник, он же ваш кот</p>
+            </div>
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/neo/400/300" alt="Мем 4" class="meme-cat">
+                <p class="meme-text">«Я упал. Я застрял. Я не двигался 4 часа.»</p>
+                <p class="meme-sub">— состояние большинства котов</p>
+            </div>
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/millie/400/300" alt="Мем 5" class="meme-cat">
+                <p class="meme-text">«Миска пустая наполовину!»</p>
+                <p class="meme-sub">— когда там ещё корма на 5 минут</p>
+            </div>
+            <div class="meme-bubble reveal">
+                <img src="https://placecats.com/millie_neo/400/300" alt="Мем 6" class="meme-cat">
+                <p class="meme-text">«Ты плачешь? Держи комочек шерсти.»</p>
+                <p class="meme-sub">— котик, 2024. Забота на максимум.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CAT STATES (scrolling) ===== -->
+<section class="states-section">
+    <div class="container">
+        <h2 class="section-title reveal"><span>🔄 Состояния котиков</span></h2>
+    </div>
+    <div class="states-track" id="statesTrack">
+        <div class="state-card"><img src="https://placecats.com/millie/300/200" alt=""><div class="state-info"><div class="state-name">💤 Спящий</div><div class="state-desc">Не беспокоить. Срочные дела — тоже.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/neo/300/200" alt=""><div class="state-info"><div class="state-name">🎯 Охотник</div><div class="state-desc">Невидимый призрак. Появляется из ниоткуда.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/bella/300/200" alt=""><div class="state-info"><div class="state-name">👑 Правитель</div><div class="state-desc">Ходит по столу. Потому что может.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/millie_neo/300/200" alt=""><div class="state-info"><div class="state-name">📦 Коробочник</div><div class="state-desc">Если влезаю — сижу. Если не влезаю — смотрю.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/neo_banana/300/200" alt=""><div class="state-info"><div class="state-name">🍽️ Голодранец</div><div class="state-desc">Миска наполовину пуста. Это трагедия.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/millie/300/200" alt=""><div class="state-info"><div class="state-name">🌙 Ночной дикий</div><div class="state-desc">В 3 ночи — спринт по квартире. Кросс.</div></div></div>
+        <!-- Дубликаты для бесконечной прокрутки -->
+        <div class="state-card"><img src="https://placecats.com/millie/300/200" alt=""><div class="state-info"><div class="state-name">💤 Спящий</div><div class="state-desc">Не беспокоить. Срочные дела — тоже.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/neo/300/200" alt=""><div class="state-info"><div class="state-name">🎯 Охотник</div><div class="state-desc">Невидимый призрак. Появляется из ниоткуда.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/bella/300/200" alt=""><div class="state-info"><div class="state-name">👑 Правитель</div><div class="state-desc">Ходит по столу. Потому что может.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/millie_neo/300/200" alt=""><div class="state-info"><div class="state-name">📦 Коробочник</div><div class="state-desc">Если влезаю — сижу. Если не влезаю — смотрю.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/neo_banana/300/200" alt=""><div class="state-info"><div class="state-name">🍽️ Голодранец</div><div class="state-desc">Миска наполовину пуста. Это трагедия.</div></div></div>
+        <div class="state-card"><img src="https://placecats.com/millie/300/200" alt=""><div class="state-info"><div class="state-name">🌙 Ночной дикий</div><div class="state-desc">В 3 ночи — спринт по квартире. Кросс.</div></div></div>
+    </div>
+</section>
+
+<!-- ===== COUNTERS ===== -->
+<section class="counter-section">
+    <div class="container">
+        <h2 class="section-title reveal"><span>📊 Котиковая статистика</span></h2>
+        <div class="counter-grid reveal">
+            <div class="counter-item">
+                <div class="counter-number" data-target="73">0</div>
+                <div class="counter-label">кошачьих языка в мире</div>
+            </div>
+            <div class="counter-item">
+                <div class="counter-number" data-target="600">0</div>
+                <div class="counter-label">миллионов котов на планете</div>
+            </div>
+            <div class="counter-item">
+                <div class="counter-number" data-target="9500">0</div>
+                <div class="counter-label">лет рядом с людьми</div>
+            </div>
+            <div class="counter-item">
+                <div class="counter-number" data-target="100">0</div>
+                <div class="counter-label">% мурчания</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== RANDOM FACT BUTTON ===== -->
+<section>
+    <div class="container" style="text-align: center;">
+        <h2 class="section-title reveal"><span>🎲 Узнать факт</span></h2>
+        <button class="cat-btn reveal" id="factBtn">🐾 Показать факт о котиках</button>
+        <div class="cat-fact-display reveal" id="factDisplay">Нажми кнопку — получишь факт!</div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <p>Сделано с <span class="heart">❤️</span> и мурчанием</p>
+    <p>© 2025 Мир Котиков. Все лапки защищены. 🐾</p>
+</footer>
+
+<script>
+    // ===== FLOATING PAWS =====
+    const pawsBg = document.getElementById('pawsBg');
+    const pawEmojis = ['🐾', '🐱', '🐈', '💕', '✨', '🐾'];
+    for (let i = 0; i < 25; i++) {
+        const paw = document.createElement('div');
+        paw.className = 'paw';
+        paw.textContent = pawEmojis[Math.floor(Math.random() * pawEmojis.length)];
+        paw.style.left = Math.random() * 100 + '%';
+        paw.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+        paw.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        paw.style.animationDelay = (Math.random() * 15) + 's';
+        pawsBg.appendChild(paw);
+    }
+
+    // ===== REVEAL ON SCROLL =====
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.classList.add('visible');
+                }, index * 100);
+            }
+        });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // ===== COUNTER ANIMATION =====
+    const counters = document.querySelectorAll('.counter-number');
+    let counterStarted = false;
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && !counterStarted) {
+                counterStarted = true;
+                counters.forEach(counter => {
+                    const target = +counter.dataset.target;
+                    const duration = 2000;
+                    const step = target / (duration / 16);
+                    let current = 0;
+                    const update = () => {
+                        current += step;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                            requestAnimationFrame(update);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+                    update();
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+    counters.forEach(c => counterObserver.observe(c));
+
+    // ===== RANDOM FACTS =====
+    const facts = [
+        '🐱 Кошки могут вращать ушами на 180 градусов.',
+        '🐱 Мурчание кошки имеет частоту 25-150 Гц — такая же частота для заживления костей.',
+        '🐱 У кошки 230 костей. У человека — 206. Кошки гораздо костлявее!',
+        '🐱 Кошки не чувствуют сладкий вкус. Им нечем его пробовать.',
+        '🐱 Самая богатая кошка в мире получила в наследство $13 миллионов.',
+        '🐱 Кошки спят 12-16 часов в день. Это примерно 70% жизни.',
+        '🐱 В Японии есть «кошачьи кафе», где можно пить кофе с котами.',
+        '🐱 Отпечаток носа кошки уникален, как отпечатки пальцев у человека.',
+        '🐱 Кошки могут прыгать на высоту, в 6 раз превышающую их рост.',
+        '🐱 В Древнем Египте за убийство кошки грозила смертная казнь.',
+        '🐱 Группа кошек называется «клаллер» (clowder).',
+        '🐱 Кошки могут поворачивать тело в воздухе за 0,3 секунды.',
+        '🐱 У кошки 32 мышцы в каждом ухе.',
+        '🐱 Коты используют мурчание не только от удовольствия, но и для самовнушения.',
+        '🐱 Первая кошка в космосе — французская кошка Фелисетт, 1963 год.',
+    ];
+    const factBtn = document.getElementById('factBtn');
+    const factDisplay = document.getElementById('factDisplay');
+    factBtn.addEventListener('click', () => {
+        const fact = facts[Math.floor(Math.random() * facts.length)];
+        factDisplay.textContent = fact;
+        factDisplay.classList.remove('pop');
+        void factDisplay.offsetWidth; // trigger reflow
+        factDisplay.classList.add('pop');
+    });
+
+    // ===== CURSOR TAIL (faint trail) =====
+    const trails = [];
+    for (let i = 0; i < 5; i++) {
+        const t = document.createElement('div');
+        t.className = 'cursor-tail';
+        t.style.opacity = (0.4 - i * 0.07).toString();
+        t.style.width = (12 - i * 2) + 'px';
+        t.style.height = (12 - i * 2) + 'px';
+        document.body.appendChild(t);
+        trails.push({ el: t, x: 0, y: 0 });
+    }
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', e => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+    function animateTrails() {
+        let x = mouseX, y = mouseY;
+        trails.forEach((t, i) => {
+            const speed = 0.3 - i * 0.04;
+            t.x += (x - t.x) * speed;
+            t.y += (y - t.y) * speed;
+            t.el.style.left = t.x + 'px';
+            t.el.style.top = t.y + 'px';
+            x = t.x;
+            y = t.y;
+        });
+        requestAnimationFrame(animateTrails);
+    }
+    animateTrails();
+</script>
+
+</body>
+</html>
